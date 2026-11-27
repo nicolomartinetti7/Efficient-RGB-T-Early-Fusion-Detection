@@ -7,7 +7,7 @@ class EMEClassificationHead(nn.Module):
         super().__init__()
 
         self.pool = nn.AdaptiveAvgPool2d((1, 1))
-        self.fc = nn.Linear(in_channels, num_classes)
+        self.fc = nn.Linear(in_channels, num_classes, bias=False)
 
     def forward(self, x):
         x = self.pool(x)
@@ -78,3 +78,41 @@ class EMEWeakSupHeads(nn.Module):
             )
 
         return cls_outputs, seg_outputs
+
+class DAClipAdapter(nn.Module):
+
+    def __init__(self, num_classes=6):
+        super().__init__()
+
+        # Adattato da retinanet_clip.py, righe 43-46.
+        self.layers = nn.Sequential(
+
+            nn.Linear(
+                num_classes,
+                num_classes // 2,
+                bias=False
+            ),
+
+            nn.LayerNorm(num_classes // 2),
+            nn.SiLU(inplace=True),
+
+            nn.Linear(
+                num_classes // 2,
+                num_classes,
+                bias=False
+            ),
+
+            nn.LayerNorm(num_classes),
+            nn.SiLU(inplace=True),
+
+            nn.Dropout(),
+
+            nn.Linear(
+                num_classes,
+                num_classes,
+                bias=False
+            )
+        )
+
+    def forward(self, x):
+        return self.layers(x)

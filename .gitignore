@@ -22,6 +22,9 @@ __pycache__/
 /dataset/*.7z
 /dataset/*.tar
 /dataset/*.tar.gz
+/dataset/Annotation/
+/dataset/Ir/
+/dataset/Vi/
 
 # Model weights and generated training outputs
 *.pt
