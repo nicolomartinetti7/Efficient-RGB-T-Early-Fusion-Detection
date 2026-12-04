@@ -217,7 +217,7 @@ def train(opt, device):
           lambda x: (1 - x / opt.epochs) * (1 - hyp['lrf']) + hyp['lrf'])
     scheduler = lr_scheduler.LambdaLR(optimizer, lr_lambda=lf)
     amp = bool(opt.amp and device.type == 'cuda')
-    scaler = torch.cuda.amp.GradScaler(enabled=amp)
+    scaler = torch.amp.GradScaler("cuda", enabled=amp)
 
     # Original lines 223-256: paired dataloaders; mosaic train, rect val.
     gs = max(int(model.stride.max()), 32)
@@ -306,7 +306,7 @@ def train(opt, device):
                 assert torch.all(clip_scores[image_targets == 1] == 1)
 
             # One student forward; AMP only for the forward if requested.
-            with torch.cuda.amp.autocast(enabled=amp):
+            with torch.amp.autocast("cuda", enabled=amp):
                 outputs = eme_forward(model, teacher_model, weak_heads, adapter, images, clip_scores)
             loss, parts = compute_eme_loss(fp32_outputs(outputs), images, targets,
                                            image_targets, masks, compute_loss, corekd)

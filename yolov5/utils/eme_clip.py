@@ -1,3 +1,4 @@
+import os
 import torch
 import torch.nn.functional as F
 import clip
@@ -13,7 +14,8 @@ class EMEClipScorer:
         # CLIP viene caricato una sola volta.
         self.clip_model, _ = clip.load(
             "ViT-B/32",
-            device=self.device
+            device=self.device,
+            download_root=os.getenv("EME_CLIP_CACHE")
         )
 
         self.clip_model.eval()
